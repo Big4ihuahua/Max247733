@@ -64,6 +64,8 @@ export function Hero() {
   );
 
   useEffect(() => {
+    // The full list is already in the hero's top line, so reduced motion keeps the first word still.
+    if (prefersReducedMotion()) return;
     let i = 0;
     let id = 0;
     const stop = whenRevealed(() => {
@@ -71,10 +73,6 @@ export function Hero() {
         const el = scramble.current;
         if (!el) return;
         i = (i + 1) % WORDS.length;
-        if (prefersReducedMotion()) {
-          el.textContent = WORDS[i];
-          return;
-        }
         gsap.to(el, { duration: 1.1, scrambleText: { text: WORDS[i], chars: "01<>/{}#_*", speed: 0.5, revealDelay: 0.25 } });
       }, 2800);
     });

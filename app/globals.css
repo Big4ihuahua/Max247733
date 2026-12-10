@@ -3609,6 +3609,97 @@ html.cursor-off .cursor-ring {
   }
 }
 
+/* ───────────── Static scene (reduced motion, no WebGL, weak devices) ───────────── */
+/*
+ * Shown instead of the WebGL canvas. Same palette and composition as the live scene, nothing moves:
+ * a soft glow behind the hero, a sparse still star field, and plain device frames with the screenshots
+ * the 3D phone and laptop would otherwise scroll through.
+ */
+.scene-static-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(38rem 30rem at 78% 22%, rgba(124, 245, 200, 0.13), transparent 70%),
+    radial-gradient(34rem 28rem at 92% 48%, rgba(168, 155, 255, 0.12), transparent 70%),
+    radial-gradient(30rem 24rem at 12% 88%, rgba(255, 179, 138, 0.07), transparent 70%),
+    var(--bg);
+}
+.scene-static-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, rgba(237, 235, 230, 0.55), transparent 60%),
+    radial-gradient(1px 1px at 140px 90px, rgba(124, 245, 200, 0.5), transparent 60%),
+    radial-gradient(1.5px 1.5px at 260px 170px, rgba(168, 155, 255, 0.5), transparent 60%),
+    radial-gradient(1px 1px at 80px 220px, rgba(237, 235, 230, 0.4), transparent 60%);
+  background-size: 320px 260px;
+}
+@media (max-width: 767px) {
+  .scene-static-backdrop {
+    background:
+      radial-gradient(24rem 20rem at 60% 18%, rgba(124, 245, 200, 0.12), transparent 70%),
+      radial-gradient(22rem 18rem at 85% 32%, rgba(168, 155, 255, 0.1), transparent 70%),
+      var(--bg);
+  }
+}
+
+/* The cloud's hero placeholder becomes a still, softly lit orb. */
+html[data-quality="static"] .hero-anchor::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(100%, 100vh, 30rem);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, rgba(124, 245, 200, 0.35), transparent 55%),
+    radial-gradient(circle at 70% 70%, rgba(168, 155, 255, 0.32), transparent 60%),
+    radial-gradient(circle, rgba(255, 179, 138, 0.08) 40%, transparent 70%);
+  filter: blur(2px);
+  opacity: 0.8;
+}
+html[data-quality="static"] .hero-anchor {
+  max-height: 60vh;
+}
+
+/* Device frames with the same screenshots the 3D phone and laptop show. */
+html[data-quality="static"] .device-anchor {
+  display: grid;
+  place-items: center;
+}
+html[data-quality="static"] .device-anchor::before {
+  content: "";
+  display: block;
+  border: 1px solid var(--line-strong);
+  background-color: var(--surface);
+  background-repeat: no-repeat;
+  background-position: top center;
+  background-size: cover;
+  box-shadow: 0 2rem 5rem -2rem rgba(124, 245, 200, 0.18);
+}
+html[data-quality="static"] .showcase-phone .device-anchor::before {
+  height: 92%;
+  aspect-ratio: 9 / 19;
+  border-width: 0.55rem;
+  border-color: #16181f;
+  border-radius: 2.4rem;
+  background-image: url("/works/textures/phone-yadro.webp");
+}
+html[data-quality="static"] .showcase-laptop .device-anchor::before {
+  width: min(100%, 52rem);
+  aspect-ratio: 16 / 10;
+  border-width: 0.6rem;
+  border-color: #16181f;
+  border-radius: 0.9rem;
+  background-image: url("/works/textures/laptop-torq.webp");
+}
+
 /* ───────────── Very narrow phones ───────────── */
 
 @media (max-width: 420px) {

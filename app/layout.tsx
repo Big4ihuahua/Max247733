@@ -30,7 +30,7 @@ export const viewport: Viewport = {
 };
 
 // Runs before first paint: decides preloader/cursor mode without a flash of the wrong state.
-const boot = `(function(){var d=document.documentElement;d.classList.add('js');try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches;if(r||sessionStorage.getItem('${site.storageKey}'))d.classList.add('skip-preload');else d.classList.add('is-loading');if(!r&&matchMedia('(pointer: fine)').matches)d.classList.add('has-cursor')}catch(e){d.classList.add('skip-preload')}})();`;
+const boot = `(function(){var d=document.documentElement;d.classList.add('js');try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches;if(r)d.dataset.quality='static';if(r||sessionStorage.getItem('${site.storageKey}'))d.classList.add('skip-preload');else d.classList.add('is-loading');if(!r&&matchMedia('(pointer: fine)').matches)d.classList.add('has-cursor')}catch(e){d.classList.add('skip-preload')}})();`;
 
 const jsonLd = {
   "@context": "https://schema.org",
