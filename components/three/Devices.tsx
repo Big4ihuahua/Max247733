@@ -6,6 +6,7 @@ import { useFrame } from "@react-three/fiber";
 import { sceneStore } from "@/lib/scene-store";
 import { roundedPlane, roundedSlab } from "./deviceGeometry";
 import { createKeyboardTexture } from "./deviceTextures";
+import { sceneMotion } from "./layouts";
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
@@ -104,10 +105,13 @@ export function Devices() {
   useFrame((state) => {
     const cam = state.camera as THREE.PerspectiveCamera;
     const { width: vw, height: vh } = state.size;
-    const t = state.clock.elapsedTime;
+    const still = sceneMotion.still;
+    const t = still ? 0 : state.clock.elapsedTime;
     const s = sceneStore.state;
-    const px = s.pointerActive ? s.pointer.x : 0;
-    const py = s.pointerActive ? s.pointer.y : 0;
+    const px = s.pointerActive && !still ? s.pointer.x : 0;
+    const py = s.pointerActive && !still ? s.pointer.y : 0;
+    // Reduced motion: devices hold one readable pose instead of turning and opening with the scroll.
+    const pose = (an: Anchor) => (still ? 0.55 : an.p);
 
     els.current.phone ??= document.getElementById("device-phone");
     els.current.laptop ??= document.getElementById("device-laptop");
@@ -119,8 +123,9 @@ export function Devices() {
       if (an) {
         ph.position.set(an.x, an.y + Math.sin(t * 0.8) * 0.04 * an.h, 0);
         ph.scale.setScalar(Math.min(an.h / 3.7, an.w / 2.2));
-        ph.rotation.set(0.18 - an.p * 0.3 - py * 0.1, -0.9 + an.p * 1.8 + px * 0.2, -0.06 + an.p * 0.12);
-        a.phoneScreen.setScroll(easeInOut(clamp01((an.p - 0.15) / 0.7)));
+        const p = pose(an);
+        ph.rotation.set(0.18 - p * 0.3 - py * 0.1, -0.9 + p * 1.8 + px * 0.2, -0.06 + p * 0.12);
+        a.phoneScreen.setScroll(still ? 0 : easeInOut(clamp01((p - 0.15) / 0.7)));
       }
     }
 
@@ -131,10 +136,11 @@ export function Devices() {
       if (an) {
         lp.position.set(an.x, an.y - an.h * 0.12, 0);
         lp.scale.setScalar(Math.min(an.w / 5.2, an.h / 3.9));
-        lp.rotation.set(0.32 - py * 0.08, 0.5 - an.p * 1.0 + px * 0.15, 0);
-        const open = easeOut(clamp01((an.p - 0.08) * 2.6));
+        const p = pose(an);
+        lp.rotation.set(0.32 - py * 0.08, 0.5 - p * 1.0 + px * 0.15, 0);
+        const open = still ? 1 : easeOut(clamp01((p - 0.08) * 2.6));
         lid.current.rotation.x = THREE.MathUtils.lerp(Math.PI / 2 - 0.03, -0.24, open);
-        a.siteScreen.setScroll(easeInOut(clamp01((an.p - 0.38) / 0.42)));
+        a.siteScreen.setScroll(still ? 0 : easeInOut(clamp01((p - 0.38) / 0.42)));
       }
     }
   });

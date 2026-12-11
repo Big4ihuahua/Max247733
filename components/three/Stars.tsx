@@ -4,6 +4,7 @@ import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { starsFragment, starsVertex } from "@/shaders/stars";
+import { sceneMotion } from "./layouts";
 
 export function Stars({ count }: { count: number }) {
   const { geometry, material } = useMemo(() => {
@@ -38,8 +39,10 @@ export function Stars({ count }: { count: number }) {
   );
 
   useFrame((state) => {
-    material.uniforms.uTime.value = state.clock.elapsedTime;
-    material.uniforms.uScroll.value = window.scrollY * 0.0022;
+    // Reduced motion: no drift, twinkle or scroll parallax.
+    const still = sceneMotion.still;
+    material.uniforms.uTime.value = still ? 0 : state.clock.elapsedTime;
+    material.uniforms.uScroll.value = still ? 0 : window.scrollY * 0.0022;
     material.uniforms.uPixelRatio.value = state.gl.getPixelRatio();
   });
 
