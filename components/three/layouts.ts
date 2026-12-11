@@ -107,8 +107,14 @@ export const SECTION_BG: Record<SectionId, string> = {
   footer: "#060708",
 };
 
+/**
+ * Motion switch for the whole scene. When `still` is on (prefers-reduced-motion), nothing drifts, follows the
+ * cursor or morphs: every eased value jumps straight to its target and the canvas renders on demand.
+ */
+export const sceneMotion = { still: false };
+
 export const damp = (current: number, target: number, lambda: number, dt: number) =>
-  current + (target - current) * (1 - Math.exp(-lambda * dt));
+  sceneMotion.still ? target : current + (target - current) * (1 - Math.exp(-lambda * dt));
 
 /** Where the particle cloud currently sits; the glass core wraps it. Written by Particles every frame. */
 export const coreFrame = { x: 0, y: 0, z: 0, scale: 1 };

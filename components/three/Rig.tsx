@@ -4,17 +4,18 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { sceneStore } from "@/lib/scene-store";
-import { SECTION_BG, damp } from "./layouts";
+import { SECTION_BG, damp, sceneMotion } from "./layouts";
 
 export function CameraRig() {
   useFrame((state, dt) => {
     const s = sceneStore.state;
     const cam = state.camera;
-    const px = s.pointerActive ? s.pointer.x : 0;
-    const py = s.pointerActive ? s.pointer.y : 0;
+    const still = sceneMotion.still;
+    const px = s.pointerActive && !still ? s.pointer.x : 0;
+    const py = s.pointerActive && !still ? s.pointer.y : 0;
     cam.position.x = damp(cam.position.x, px * 0.35, 2, dt);
     cam.position.y = damp(cam.position.y, py * 0.2, 2, dt);
-    cam.position.z = damp(cam.position.z, 8 + (s.section === "hero" ? s.heroExit * 1.4 : 0), 3, dt);
+    cam.position.z = damp(cam.position.z, 8 + (s.section === "hero" && !still ? s.heroExit * 1.4 : 0), 3, dt);
     cam.lookAt(0, 0, 0);
   });
   return null;
@@ -27,7 +28,7 @@ export function BackgroundTint() {
     const bg = state.scene.background;
     if (!(bg instanceof THREE.Color)) return;
     target.set(SECTION_BG[sceneStore.state.section]);
-    bg.lerp(target, 1 - Math.exp(-dt * 1.6));
+    bg.lerp(target, sceneMotion.still ? 1 : 1 - Math.exp(-dt * 1.6));
   });
   return null;
 }

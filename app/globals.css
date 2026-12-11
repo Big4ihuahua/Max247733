@@ -143,6 +143,42 @@ main,
   display: block;
 }
 
+/* CSS stand-in for the scene on weak devices, with data saver on, or without WebGL. */
+.webgl-static {
+  background:
+    radial-gradient(34rem 28rem at 74% 32%, rgb(124 245 200 / 0.14), transparent 70%),
+    radial-gradient(30rem 26rem at 84% 58%, rgb(168 155 255 / 0.16), transparent 70%),
+    radial-gradient(56rem 36rem at 12% 112%, rgb(255 179 138 / 0.06), transparent 70%),
+    #07080b;
+}
+.webgl-static::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(rgb(237 235 230 / 0.5) 0.8px, transparent 1.2px),
+    radial-gradient(rgb(237 235 230 / 0.3) 0.6px, transparent 1px);
+  background-size:
+    97px 89px,
+    53px 61px;
+  background-position:
+    0 0,
+    23px 31px;
+  opacity: 0.35;
+  mask-image: radial-gradient(70% 60% at 70% 40%, #000, transparent);
+}
+@media (max-width: 767px) {
+  .webgl-static {
+    background:
+      radial-gradient(22rem 20rem at 50% 22%, rgb(124 245 200 / 0.13), transparent 70%),
+      radial-gradient(20rem 18rem at 70% 34%, rgb(168 155 255 / 0.15), transparent 70%),
+      #07080b;
+  }
+  .webgl-static::before {
+    mask-image: radial-gradient(90% 50% at 50% 25%, #000, transparent);
+  }
+}
+
 /* ───────────── Typography ───────────── */
 
 .mono-label {

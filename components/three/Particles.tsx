@@ -7,7 +7,7 @@ import { gsap } from "@/lib/gsap";
 import { sceneStore } from "@/lib/scene-store";
 import { particlesFragment, particlesVertex } from "@/shaders/particles";
 import { clearTextShapes, getShape, type ShapeKey } from "./shapes";
-import { HERO_SEQUENCE, SWIRL, coreFrame, damp, layoutFor, resolveShape } from "./layouts";
+import { HERO_SEQUENCE, SWIRL, coreFrame, damp, layoutFor, resolveShape, sceneMotion } from "./layouts";
 
 const HERO_INTERVAL = 4;
 
@@ -140,11 +140,14 @@ export function Particles({ count, mobile }: { count: number; mobile: boolean })
     u.uSwirl.value = 0;
     c.swirlSpeed = SWIRL[key] ?? 0;
     c.tween?.kill();
-    c.tween = gsap.to(u.uMix, {
-      value: 1,
-      duration: key === "logo" ? 1.1 : key === "check" ? 1.5 : 2.1,
-      ease: "power2.inOut",
-    });
+    c.tween = null;
+    if (sceneMotion.still) u.uMix.value = 1;
+    else
+      c.tween = gsap.to(u.uMix, {
+        value: 1,
+        duration: key === "logo" ? 1.1 : key === "check" ? 1.5 : 2.1,
+        ease: "power2.inOut",
+      });
     c.target = key;
   };
 
@@ -154,10 +157,12 @@ export function Particles({ count, mobile }: { count: number; mobile: boolean })
     const s = sceneStore.state;
     const c = ctl.current;
     const u = data.material.uniforms;
-    const t = state.clock.elapsedTime;
+    const still = sceneMotion.still;
+    const t = still ? 0 : state.clock.elapsedTime;
     dt = Math.min(dt, 0.05);
 
-    if (s.section === "hero" && s.revealed) {
+    // The hero shape only cycles when motion is allowed; reduced motion keeps the first shape.
+    if (!still && s.section === "hero" && s.revealed) {
       c.heroTime += dt;
       if (c.heroTime > HERO_INTERVAL) {
         c.heroTime = 0;
@@ -170,10 +175,12 @@ export function Particles({ count, mobile }: { count: number; mobile: boolean })
 
     if (s.burst !== c.burstSeen) {
       c.burstSeen = s.burst;
-      gsap
-        .timeline()
-        .to(burst.current, { v: 0.9, duration: 0.45, ease: "power3.out" })
-        .to(burst.current, { v: 0, duration: 1.6, ease: "power2.inOut" });
+      if (!still) {
+        gsap
+          .timeline()
+          .to(burst.current, { v: 0.9, duration: 0.45, ease: "power3.out" })
+          .to(burst.current, { v: 0, duration: 1.6, ease: "power2.inOut" });
+      }
     }
 
     const L = layoutFor(s, mobile);
@@ -200,8 +207,8 @@ export function Particles({ count, mobile }: { count: number; mobile: boolean })
     coreFrame.y = g.position.y;
     coreFrame.z = g.position.z;
     coreFrame.scale = g.scale.x;
-    const px = s.pointerActive ? s.pointer.x : 0;
-    const py = s.pointerActive ? s.pointer.y : 0;
+    const px = s.pointerActive && !still ? s.pointer.x : 0;
+    const py = s.pointerActive && !still ? s.pointer.y : 0;
     g.rotation.x = damp(g.rotation.x, L.rot[0] - py * 0.12, 2, dt);
     g.rotation.y = damp(g.rotation.y, L.rot[1] + Math.sin(t * 0.22) * 0.22 + px * 0.28, 2, dt);
     g.rotation.z = damp(g.rotation.z, L.rot[2], 2, dt);
@@ -209,9 +216,9 @@ export function Particles({ count, mobile }: { count: number; mobile: boolean })
     u.uTime.value = t;
     u.uPixelRatio.value = gl.getPixelRatio();
     u.uIntensity.value = damp(u.uIntensity.value, L.intensity, 2.5, dt);
-    c.scatter = damp(c.scatter, s.section === "hero" && s.revealed ? s.heroExit * 1.1 : 0, 5, dt);
-    u.uScatter.value = c.scatter + burst.current.v;
-    u.uSwirl.value += dt * c.swirlSpeed;
+    c.scatter = damp(c.scatter, !still && s.section === "hero" && s.revealed ? s.heroExit * 1.1 : 0, 5, dt);
+    u.uScatter.value = c.scatter + (still ? 0 : burst.current.v);
+    if (!still) u.uSwirl.value += dt * c.swirlSpeed;
 
     tmp.ndc.set(s.pointer.x, s.pointer.y);
     tmp.ray.setFromCamera(tmp.ndc, camera);
@@ -220,7 +227,7 @@ export function Particles({ count, mobile }: { count: number; mobile: boolean })
       g.worldToLocal(tmp.hit);
       (u.uMouse.value as THREE.Vector3).lerp(tmp.hit, 1 - Math.exp(-dt * 8));
     }
-    c.mouse = damp(c.mouse, s.pointerActive && !mobile ? 1 : 0, 3, dt);
+    c.mouse = damp(c.mouse, s.pointerActive && !mobile && !still ? 1 : 0, 3, dt);
     u.uMouseStrength.value = c.mouse;
     u.uMouseRadius.value = 1.25 / Math.max(g.scale.x, 0.1);
   });
