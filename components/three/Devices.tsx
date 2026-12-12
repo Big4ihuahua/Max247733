@@ -104,10 +104,10 @@ export function Devices() {
   useFrame((state) => {
     const cam = state.camera as THREE.PerspectiveCamera;
     const { width: vw, height: vh } = state.size;
-    const t = state.clock.elapsedTime;
     const s = sceneStore.state;
-    const px = s.pointerActive ? s.pointer.x : 0;
-    const py = s.pointerActive ? s.pointer.y : 0;
+    const t = s.reduced ? 0 : state.clock.elapsedTime;
+    const px = s.pointerActive && !s.reduced ? s.pointer.x : 0;
+    const py = s.pointerActive && !s.reduced ? s.pointer.y : 0;
 
     els.current.phone ??= document.getElementById("device-phone");
     els.current.laptop ??= document.getElementById("device-laptop");

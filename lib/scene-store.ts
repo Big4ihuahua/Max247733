@@ -16,6 +16,8 @@ export type SceneState = {
   pointer: { x: number; y: number };
   pointerActive: boolean;
   scrollVelocity: number;
+  /** prefers-reduced-motion: the scene holds still and ignores the pointer. */
+  reduced: boolean;
 };
 
 const state: SceneState = {
@@ -29,6 +31,7 @@ const state: SceneState = {
   pointer: { x: 0, y: 0 },
   pointerActive: false,
   scrollVelocity: 0,
+  reduced: false,
 };
 
 const listeners = new Set<() => void>();

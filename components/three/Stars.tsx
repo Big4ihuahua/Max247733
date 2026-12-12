@@ -3,6 +3,7 @@
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
+import { sceneStore } from "@/lib/scene-store";
 import { starsFragment, starsVertex } from "@/shaders/stars";
 
 export function Stars({ count }: { count: number }) {
@@ -38,8 +39,10 @@ export function Stars({ count }: { count: number }) {
   );
 
   useFrame((state) => {
-    material.uniforms.uTime.value = state.clock.elapsedTime;
-    material.uniforms.uScroll.value = window.scrollY * 0.0022;
+    // Slow drift and scroll parallax are decorative: both stop with reduced motion.
+    const still = sceneStore.state.reduced;
+    material.uniforms.uTime.value = still ? 0 : state.clock.elapsedTime;
+    material.uniforms.uScroll.value = still ? 0 : window.scrollY * 0.0022;
     material.uniforms.uPixelRatio.value = state.gl.getPixelRatio();
   });
 

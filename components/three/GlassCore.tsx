@@ -15,14 +15,17 @@ export function GlassCore() {
     const m = mesh.current;
     if (!m) return;
     const s = sceneStore.state;
-    shown.current = damp(shown.current, s.revealed && s.section === "manifesto" ? 1 : 0, 2.6, dt);
+    const on = s.revealed && s.section === "manifesto" ? 1 : 0;
+    shown.current = s.reduced ? on : damp(shown.current, on, 2.6, dt);
     m.visible = shown.current > 0.01;
     if (!m.visible) return;
     const e = 1 - Math.pow(1 - shown.current, 3);
     m.position.set(coreFrame.x, coreFrame.y, coreFrame.z);
     m.scale.setScalar(e * 1.75 * coreFrame.scale);
-    m.rotation.x += dt * 0.12;
-    m.rotation.y += dt * 0.19;
+    if (!s.reduced) {
+      m.rotation.x += dt * 0.12;
+      m.rotation.y += dt * 0.19;
+    }
   });
 
   return (
