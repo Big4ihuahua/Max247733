@@ -10,6 +10,11 @@ export function CameraRig() {
   useFrame((state, dt) => {
     const s = sceneStore.state;
     const cam = state.camera;
+    if (s.reduced) {
+      cam.position.set(0, 0, 8);
+      cam.lookAt(0, 0, 0);
+      return;
+    }
     const px = s.pointerActive ? s.pointer.x : 0;
     const py = s.pointerActive ? s.pointer.y : 0;
     cam.position.x = damp(cam.position.x, px * 0.35, 2, dt);
@@ -27,7 +32,8 @@ export function BackgroundTint() {
     const bg = state.scene.background;
     if (!(bg instanceof THREE.Color)) return;
     target.set(SECTION_BG[sceneStore.state.section]);
-    bg.lerp(target, 1 - Math.exp(-dt * 1.6));
+    if (sceneStore.state.reduced) bg.copy(target);
+    else bg.lerp(target, 1 - Math.exp(-dt * 1.6));
   });
   return null;
 }

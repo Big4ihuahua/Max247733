@@ -3671,3 +3671,97 @@ html.cursor-off .cursor-ring {
 .marquee-track.is-outline .marquee-item {
   -webkit-text-stroke-width: 1.2px;
 }
+
+/* ───────────── Static scene (no WebGL, light mode, slow devices) ───────────── */
+
+.webgl-static {
+  background: var(--bg);
+  overflow: hidden;
+}
+.static-glow,
+.static-orb,
+.static-stars {
+  position: absolute;
+  pointer-events: none;
+}
+.static-glow {
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.32;
+}
+.static-glow-a {
+  width: 55vmax;
+  height: 55vmax;
+  top: -18vmax;
+  right: -14vmax;
+  background: radial-gradient(circle, var(--lavender), transparent 65%);
+}
+.static-glow-b {
+  width: 45vmax;
+  height: 45vmax;
+  bottom: -20vmax;
+  left: -16vmax;
+  background: radial-gradient(circle, var(--mint), transparent 65%);
+  opacity: 0.18;
+}
+/* A soft iridescent sphere where the 3D cloud would sit on the first screen. */
+.static-orb {
+  width: min(34vw, 30rem);
+  aspect-ratio: 1;
+  top: 18vh;
+  right: 8vw;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(237, 235, 230, 0.35), transparent 32%),
+    radial-gradient(circle at 70% 75%, rgba(255, 179, 138, 0.28), transparent 45%),
+    conic-gradient(from 210deg, var(--mint), var(--lavender), var(--peach), var(--mint));
+  opacity: 0.22;
+  mask: radial-gradient(circle, #000 52%, transparent 70%);
+}
+@media (max-width: 767px) {
+  .static-orb {
+    width: 70vw;
+    top: 8vh;
+    right: 15vw;
+    opacity: 0.16;
+  }
+}
+.static-stars {
+  inset: 0;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(1px 1px at 12% 22%, rgba(237, 235, 230, 0.7), transparent 60%),
+    radial-gradient(1px 1px at 68% 14%, rgba(237, 235, 230, 0.5), transparent 60%),
+    radial-gradient(1.5px 1.5px at 84% 62%, rgba(237, 235, 230, 0.6), transparent 60%),
+    radial-gradient(1px 1px at 34% 78%, rgba(237, 235, 230, 0.45), transparent 60%),
+    radial-gradient(1px 1px at 52% 44%, rgba(237, 235, 230, 0.35), transparent 60%);
+  background-size: 420px 420px;
+}
+
+.lite-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  transition: color 0.3s var(--ease-out), border-color 0.3s var(--ease-out);
+}
+.lite-toggle:hover,
+.lite-toggle[aria-pressed="true"] {
+  color: var(--text);
+  border-color: var(--mint);
+}
+.lite-toggle-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+}
+.lite-toggle[aria-pressed="true"] .lite-toggle-dot {
+  background: var(--mint);
+  border-color: var(--mint);
+}
