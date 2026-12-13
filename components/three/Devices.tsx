@@ -104,10 +104,11 @@ export function Devices() {
   useFrame((state) => {
     const cam = state.camera as THREE.PerspectiveCamera;
     const { width: vw, height: vh } = state.size;
-    const t = state.clock.elapsedTime;
     const s = sceneStore.state;
-    const px = s.pointerActive ? s.pointer.x : 0;
-    const py = s.pointerActive ? s.pointer.y : 0;
+    const t = s.still ? 0 : state.clock.elapsedTime;
+    const live = s.pointerActive && !s.still;
+    const px = live ? s.pointer.x : 0;
+    const py = live ? s.pointer.y : 0;
 
     els.current.phone ??= document.getElementById("device-phone");
     els.current.laptop ??= document.getElementById("device-laptop");
@@ -116,6 +117,8 @@ export function Devices() {
     if (ph) {
       const an = anchor(els.current.phone, cam, vw, vh);
       ph.visible = !!an;
+      // Reduced motion: hold a fixed three-quarter pose instead of turning with the scroll.
+      if (an && s.still) an.p = 0.5;
       if (an) {
         ph.position.set(an.x, an.y + Math.sin(t * 0.8) * 0.04 * an.h, 0);
         ph.scale.setScalar(Math.min(an.h / 3.7, an.w / 2.2));
@@ -128,6 +131,7 @@ export function Devices() {
     if (lp && lid.current) {
       const an = anchor(els.current.laptop, cam, vw, vh);
       lp.visible = !!an;
+      if (an && s.still) an.p = 0.5;
       if (an) {
         lp.position.set(an.x, an.y - an.h * 0.12, 0);
         lp.scale.setScalar(Math.min(an.w / 5.2, an.h / 3.9));

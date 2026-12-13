@@ -108,7 +108,13 @@ export const SECTION_BG: Record<SectionId, string> = {
 };
 
 export const damp = (current: number, target: number, lambda: number, dt: number) =>
-  current + (target - current) * (1 - Math.exp(-lambda * dt));
+  lambda === Infinity ? target : current + (target - current) * (1 - Math.exp(-lambda * dt));
+
+/** Damping rate that snaps straight to the target when the scene is still (reduced motion renders single frames). */
+export const rate = (still: boolean, lambda: number) => (still ? Infinity : lambda);
+
+/** Fixed clock for still frames, so noise and colour drift stay frozen at a pleasant phase. */
+export const STILL_TIME = 12;
 
 /** Where the particle cloud currently sits; the glass core wraps it. Written by Particles every frame. */
 export const coreFrame = { x: 0, y: 0, z: 0, scale: 1 };
