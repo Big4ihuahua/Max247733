@@ -33,7 +33,8 @@ export function Hero() {
       const el = root.current!;
       const reduced = prefersReducedMotion();
 
-      gsap.to(".hero-inner", {
+      // Scroll-linked parallax of the headline; skipped with reduced motion.
+      if (!reduced) gsap.to(".hero-inner", {
         y: () => -window.innerHeight * 0.14,
         opacity: 0.1,
         ease: "none",

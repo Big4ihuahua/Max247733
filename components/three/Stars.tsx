@@ -4,6 +4,8 @@ import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { starsFragment, starsVertex } from "@/shaders/stars";
+import { sceneStore } from "@/lib/scene-store";
+import { STILL_TIME } from "./layouts";
 
 export function Stars({ count }: { count: number }) {
   const { geometry, material } = useMemo(() => {
@@ -38,8 +40,9 @@ export function Stars({ count }: { count: number }) {
   );
 
   useFrame((state) => {
-    material.uniforms.uTime.value = state.clock.elapsedTime;
-    material.uniforms.uScroll.value = window.scrollY * 0.0022;
+    const still = sceneStore.state.still;
+    material.uniforms.uTime.value = still ? STILL_TIME : state.clock.elapsedTime;
+    material.uniforms.uScroll.value = still ? 0 : window.scrollY * 0.0022;
     material.uniforms.uPixelRatio.value = state.gl.getPixelRatio();
   });
 

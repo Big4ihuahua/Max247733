@@ -4,7 +4,7 @@ import { useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { sceneStore } from "@/lib/scene-store";
-import { coreFrame, damp } from "./layouts";
+import { coreFrame, damp, rate } from "./layouts";
 
 /** Glass icosahedron that wraps the particle core in the manifesto section. */
 export function GlassCore() {
@@ -15,14 +15,16 @@ export function GlassCore() {
     const m = mesh.current;
     if (!m) return;
     const s = sceneStore.state;
-    shown.current = damp(shown.current, s.revealed && s.section === "manifesto" ? 1 : 0, 2.6, dt);
+    shown.current = damp(shown.current, s.revealed && s.section === "manifesto" ? 1 : 0, rate(s.still, 2.6), dt);
     m.visible = shown.current > 0.01;
     if (!m.visible) return;
     const e = 1 - Math.pow(1 - shown.current, 3);
     m.position.set(coreFrame.x, coreFrame.y, coreFrame.z);
     m.scale.setScalar(e * 1.75 * coreFrame.scale);
-    m.rotation.x += dt * 0.12;
-    m.rotation.y += dt * 0.19;
+    if (!s.still) {
+      m.rotation.x += dt * 0.12;
+      m.rotation.y += dt * 0.19;
+    }
   });
 
   return (
