@@ -11,6 +11,8 @@ export type SceneState = {
   contactSuccess: boolean;
   /** Incremented to fire a one-off particle burst. */
   burst: number;
+  /** Whether the live WebGL scene runs or the static backdrop replaced it. */
+  renderMode: "pending" | "webgl" | "static";
   // Hot values below are mutated in place and read every frame; they never notify subscribers.
   heroExit: number;
   pointer: { x: number; y: number };
@@ -25,6 +27,7 @@ const state: SceneState = {
   serviceIndex: 0,
   contactSuccess: false,
   burst: 0,
+  renderMode: "pending",
   heroExit: 0,
   pointer: { x: 0, y: 0 },
   pointerActive: false,
