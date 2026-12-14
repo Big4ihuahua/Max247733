@@ -9,6 +9,7 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { ArrowIcon } from "@/components/ui/Icons";
 import { LIVE_PREVIEW_QUERY, LiveFrame } from "@/components/ui/LiveFrame";
 import { pad2 } from "@/lib/format";
+import { useSceneStore } from "@/lib/scene-store";
 import { CaseModal } from "./CaseModal";
 import { WorkViewer } from "./WorkViewer";
 
@@ -57,6 +58,8 @@ export function Cases() {
   const grid = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState<Filter>("all");
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  // Without the live scene the device placeholders would stay empty, so they show the same screens as flat frames.
+  const staticDevices = useSceneStore((s) => s.renderMode === "static");
   const [viewer, setViewer] = useState<number | null>(null);
   const [live, setLive] = useState<string | null>(null);
   const liveTimer = useRef(0);
@@ -226,7 +229,9 @@ export function Cases() {
 
       <div className="showcase">
         <div className="showcase-item showcase-phone">
-          <div id="device-phone" className="device-anchor" aria-hidden="true" />
+          <div id="device-phone" className="device-anchor" aria-hidden="true">
+            {staticDevices && <img className="device-static device-static-phone" src="/works/textures/phone-yadro.webp" alt="" loading="lazy" />}
+          </div>
           <div className="showcase-caption" data-reveal>
             <span className="mono-label text-mint">ЯДРО.dev · мобильная версия</span>
             <p>Сайт онлайн-школы в 3D-смартфоне: прокручивайте страницу — и мобильная вёрстка листается вместе с вами.</p>
@@ -236,7 +241,9 @@ export function Cases() {
           </div>
         </div>
         <div className="showcase-item showcase-laptop">
-          <div id="device-laptop" className="device-anchor" aria-hidden="true" />
+          <div id="device-laptop" className="device-anchor" aria-hidden="true">
+            {staticDevices && <img className="device-static device-static-laptop" src="/works/textures/laptop-torq.webp" alt="" loading="lazy" />}
+          </div>
           <div className="showcase-caption" data-reveal>
             <span className="mono-label text-mint">TORQ.ECU · каталог</span>
             <p>Крышка открывается, а магазин прошивок прокручивается прямо внутри экрана — от главного экрана до каталога.</p>

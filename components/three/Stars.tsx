@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { starsFragment, starsVertex } from "@/shaders/stars";
 
-export function Stars({ count }: { count: number }) {
+export function Stars({ count, still = false }: { count: number; still?: boolean }) {
   const { geometry, material } = useMemo(() => {
     const geometry = new THREE.BufferGeometry();
     const pos = new Float32Array(count * 3);
@@ -38,8 +38,9 @@ export function Stars({ count }: { count: number }) {
   );
 
   useFrame((state) => {
-    material.uniforms.uTime.value = state.clock.elapsedTime;
-    material.uniforms.uScroll.value = window.scrollY * 0.0022;
+    // With reduced motion the stars neither twinkle nor drift with the scroll.
+    material.uniforms.uTime.value = still ? 0 : state.clock.elapsedTime;
+    material.uniforms.uScroll.value = still ? 0 : window.scrollY * 0.0022;
     material.uniforms.uPixelRatio.value = state.gl.getPixelRatio();
   });
 

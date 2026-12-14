@@ -142,6 +142,28 @@ main,
 .webgl canvas {
   display: block;
 }
+/* Static stand-in for the particle scene on devices that cannot afford it: soft glows plus a sparse star field. */
+.webgl-static {
+  background:
+    radial-gradient(ellipse 48% 38% at 72% 34%, rgb(124 245 200 / 0.14), transparent 70%),
+    radial-gradient(ellipse 42% 36% at 24% 68%, rgb(168 155 255 / 0.13), transparent 70%),
+    radial-gradient(ellipse 22% 18% at 58% 82%, rgb(255 179 138 / 0.07), transparent 70%),
+    #07080b;
+}
+.webgl-static::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, #edebe6 50%, transparent 51%),
+    radial-gradient(1px 1px at 37% 72%, #edebe6 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 64% 26%, #edebe6 50%, transparent 51%),
+    radial-gradient(1px 1px at 81% 61%, #edebe6 50%, transparent 51%),
+    radial-gradient(1px 1px at 22% 88%, #edebe6 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 92% 12%, #edebe6 50%, transparent 51%);
+  background-size: 420px 420px;
+}
 
 /* ───────────── Typography ───────────── */
 
@@ -1816,6 +1838,36 @@ main,
 }
 .device-anchor {
   width: 100%;
+}
+.device-anchor:has(.device-static) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.device-static {
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  object-position: top;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: #050506;
+  box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.8);
+}
+.device-static-phone {
+  aspect-ratio: 1.5 / 3.18;
+  height: 100%;
+  width: auto;
+  border-radius: 1.75rem;
+  border-width: 6px;
+  border-color: #1a1c22;
+}
+.device-static-laptop {
+  aspect-ratio: 4.3 / 2.72;
+  width: min(100%, 52rem);
+  border-radius: 0.75rem;
+  border-width: 8px;
+  border-color: #2a2c32;
 }
 .showcase-phone .device-anchor {
   height: clamp(26rem, 72vh, 44rem);
